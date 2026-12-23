@@ -11,8 +11,10 @@ export function generateStaticParams() {
 
 /** "25 Dec, 2025" -> "2025-12-25" for schema.org */
 const isoDate = (d: string) => {
-  const t = Date.parse(d.replace(",", ""));
-  return Number.isNaN(t) ? undefined : new Date(t).toISOString().slice(0, 10);
+  const t = new Date(d.replace(",", ""));
+  if (Number.isNaN(t.getTime())) return undefined;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
 };
 
 export async function generateMetadata({ params }: PageProps<"/blog/[id]">): Promise<Metadata> {

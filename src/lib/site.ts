@@ -80,10 +80,12 @@ export function siteJsonLd() {
   };
 }
 
+const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: SITE.name };
+
 /**
  * Per-page metadata. Next.js merges `openGraph`/`twitter` shallowly, so a page that sets them
- * must restate the site-wide fields; this keeps every page consistent. OG images come from the
- * `opengraph-image` file convention and are inherited automatically.
+ * must restate the site-wide fields (including the generated `/opengraph-image`, which is dropped
+ * once a page defines its own `openGraph`); this keeps every page consistent.
  */
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }) {
   return {
@@ -97,11 +99,13 @@ export function pageMetadata({ title, description, path }: { title: string; desc
       url: path,
       title: `${title} | ${SITE.name}`,
       description,
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image" as const,
       title: `${title} | ${SITE.name}`,
       description,
+      images: [DEFAULT_OG_IMAGE.url],
     },
   };
 }
