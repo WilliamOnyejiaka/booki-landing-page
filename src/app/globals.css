@@ -33,6 +33,7 @@
 
 html {
   background: var(--page-bg);
+  overflow-x: clip; /* stops sideways scrolling */
 }
 
 body {
@@ -135,6 +136,27 @@ html[data-theme="yellow"] [class*="from-ink"] .bg-primary {
 .intro-gone .h-ui {
   opacity: 0 !important;
   visibility: hidden !important;
+}
+
+/* ---------- hero on short laptop screens ---------- */
+@media (min-width: 1024px) and (max-height: 760px) {
+  div:has(> .h-copy) {
+    padding-top: 8.5rem;
+    padding-bottom: 1rem;
+  }
+  .h-copy h1 {
+    font-size: clamp(2.6rem, 9vh, 4.2rem);
+  }
+  .h-copy h1 + div {
+    margin-top: 0.75rem;
+  }
+  .h-copy h1 + div p {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .h-copy h1 + div + div {
+    margin-top: 1rem;
+  }
 }
 
 /* ---------- contact map (Leaflet) ---------- */
