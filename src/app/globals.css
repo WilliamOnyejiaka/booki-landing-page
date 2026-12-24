@@ -1,26 +1,223 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
+/* Booki brand — primary yellow + black, from bookirides.com */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #ffe101;
+  --primary-soft: #fffce5;
+  --ink: #0a0a0a;
+  --ink-2: #111111;
+  --gray-light: #a7a5a5;
+  --gray-dark: #575757;
+  --secondary: #f1f1f1;
+
+  /* page theme — tweened by ScrollThemes as sections scroll into view */
+  --page-bg: #0a0a0a;
+  --fg: #ffffff;
+  --accent: #ffe101;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-gray-light: var(--gray-light);
+  --color-gray-dark: var(--gray-dark);
+  --color-secondary: var(--secondary);
+  /* "white" text, borders and tints follow the page theme */
+  --color-white: var(--fg);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--page-bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page-bg);
+  color: var(--fg);
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--ink);
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  letter-spacing: -0.04em;
+}
+
+/* subtle film grain on dark sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+.text-outline {
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--fg) 35%, transparent);
+  color: transparent;
+}
+
+.text-outline-ink {
+  -webkit-text-stroke: 1.5px var(--ink);
+  color: transparent;
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+.marquee-pause:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- scroll themes ---------- */
+/* accent text (yellow on dark) turns ink on yellow / light pages */
+.text-primary {
+  color: var(--accent);
+}
+
+/* dark surfaces always keep light text and the yellow accent, whatever the page theme */
+@layer base {
+  [class*="bg-ink"],
+  [class*="from-ink"],
+  .bg-black {
+    --fg: #ffffff;
+    --accent: #ffe101;
+    color: var(--fg);
+  }
+}
+
+/* on a yellow page, yellow chips and buttons flip to ink with yellow text */
+html[data-theme="yellow"] .bg-primary {
+  --primary: #0a0a0a;
+  --ink: #ffe101;
+}
+html[data-theme="yellow"] [class*="bg-ink"] .bg-primary,
+html[data-theme="yellow"] [class*="from-ink"] .bg-primary {
+  --primary: #ffe101;
+  --ink: #0a0a0a;
+}
+
+/* hero: intro headline + search never show once the scroll story has started */
+.intro-gone .h-ui {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* ---------- contact map (Leaflet) ---------- */
+.booki-map.leaflet-container {
+  background: #0d0d0d;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+/* dark map: invert the OSM tiles only (markers and lines keep their colours) */
+.booki-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.35);
+}
+.booki-map .leaflet-control-attribution {
+  background: rgba(10, 10, 10, 0.7);
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+  border-top-left-radius: 8px;
+}
+.booki-map .leaflet-control-attribution a {
+  color: rgba(255, 255, 255, 0.7);
+}
+@media (min-width: 768px) {
+  .booki-map .leaflet-bottom.leaflet-right {
+    bottom: 0;
+  }
+}
+.booki-hq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+.booki-hq-pill {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #ffe101;
+  box-shadow: 0 0 0 4px rgba(255, 225, 1, 0.25), 0 0 30px rgba(255, 225, 1, 0.6);
+}
+.booki-hq-pill span {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0a0a0a;
+}
+.booki-hq-label {
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.booki-me {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+.booki-me-dot {
+  position: absolute;
+  inset: 7px;
+  border-radius: 999px;
+  background: #3b82f6;
+  border: 3px solid #fff;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.9);
+}
+.booki-me-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.35);
+  animation: booki-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes booki-ping {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
